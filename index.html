@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduPulse — Student Management &amp; Report Card System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style id="dynamic-print-style">
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+  </style>
+</head>
+<body>
+  <!-- Vibrant Dark Mesh Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <!-- Short Welcome / Loading Overlay -->
+  <div id="welcome-overlay" class="welcome-overlay" role="status" aria-live="polite">
+    <div class="welcome-card">
+      <div class="welcome-emblem" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 6L4 15.5L24 25L44 15.5L24 6Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+          <path d="M11 19V32.5C11 36.5 16.8 40 24 40C31.2 40 37 36.5 37 32.5V19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M40 17.5V29" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      </div>
+      <p class="welcome-kicker">Academic Portal</p>
+      <h1 class="welcome-title">Welcome to EduPulse</h1>
+      <p class="welcome-subtitle">
+        Loading student records &amp; report card studio for schools and colleges…
+      </p>
+      <div class="welcome-progress" aria-hidden="true">
+        <div class="welcome-progress-bar"></div>
+      </div>
+      <button type="button" id="skip-welcome-btn" class="btn btn-ghost btn-sm">
+        Enter Workspace
+      </button>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar no-print">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 4L3 10.5L16 17L29 10.5L16 4Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M7.5 13V22C7.5 24.8 11.3 27 16 27C20.7 27 24.5 24.8 24.5 22V13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">EduPulse</span>
+          <span class="brand-tag">School &amp; College SMS</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button type="button" class="nav-tab active" data-view="records">
+          <span class="nav-icon" aria-hidden="true">&#128218;</span>
+          Student Records
+        </button>
+        <button type="button" class="nav-tab" data-view="report-card">
+          <span class="nav-icon" aria-hidden="true">&#128196;</span>
+          Report Cards
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="mode-pill" title="Switch default campus mode">
+          <label for="campus-mode-select" class="sr-only">Institution Mode</label>
+          <select id="campus-mode-select" aria-label="Institution Mode">
+            <option value="All">All Campuses (School &amp; College)</option>
+            <option value="School">School Mode</option>
+            <option value="College">College Mode</option>
+          </select>
+        </div>
+        <button type="button" id="open-add-student-btn" class="btn btn-primary">
+          + Add Student
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <!-- VIEW 1: STUDENT RECORDS -->
+    <main id="view-records" class="view-section active no-print">
+      <!-- Quick Welcome & Summary Hero -->
+      <section class="hero-strip">
+        <div class="hero-copy">
+          <h2 id="institution-heading">National Public School &amp; Arts College</h2>
+          <p>
+            Manage student profiles, parent details, blood groups, subject marks, and print customized report cards.
+          </p>
+        </div>
+        <div class="hero-tools">
+          <button type="button" id="edit-institution-btn" class="btn btn-secondary btn-sm">
+            Customize Institution
+          </button>
+          <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">
+            Save File (.json)
+          </button>
+          <label class="btn btn-secondary btn-sm file-upload-btn">
+            Load File (.json)
+            <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+          </label>
+        </div>
+      </section>
+
+      <!-- KPI Summary Cards -->
+      <section class="stats-grid" aria-label="Summary Statistics">
+        <article class="stat-card accent-violet">
+          <span class="stat-label">Total Students</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+          <span class="stat-sub" id="stat-split">0 School · 0 College</span>
+        </article>
+        <article class="stat-card accent-cyan">
+          <span class="stat-label">Class Average</span>
+          <strong class="stat-value" id="stat-average">0%</strong>
+          <span class="stat-sub">Across all active records</span>
+        </article>
+        <article class="stat-card accent-emerald">
+          <span class="stat-label">Top Performer</span>
+          <strong class="stat-value stat-value-sm" id="stat-top">—</strong>
+          <span class="stat-sub" id="stat-top-score">Add marks to rank</span>
+        </article>
+        <article class="stat-card accent-amber">
+          <span class="stat-label">Pass Rate</span>
+          <strong class="stat-value" id="stat-pass-rate">0%</strong>
+          <span class="stat-sub">Min 35% per subject</span>
+        </article>
+      </section>
+
+      <!-- Search & Filter Toolbar -->
+      <section class="toolbar-card">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Search by Student Name, ID, Class/Course, Father/Mother, or Blood Group…"
+            aria-label="Search student records"
+          />
+        </div>
+        <div class="filter-group">
+          <select id="filter-blood" aria-label="Filter by Blood Group">
+            <option value="">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+          <button type="button" id="reset-demo-btn" class="btn btn-ghost btn-sm" title="Restore sample school and college records">
+            Reset Sample Data
+          </button>
+        </div>
+      </section>
+
+      <!-- Student Records Grid / Table -->
+      <section class="records-container" aria-label="Student Directory">
+        <div id="records-empty-state" class="empty-state hidden">
+          <div class="empty-icon">&#128203;</div>
+          <h3>No matching student records found</h3>
+          <p>Try clearing your search filter or click <strong>+ Add Student</strong> to create a new record.</p>
+          <button type="button" id="empty-add-btn" class="btn btn-primary">+ Add First Student</button>
+        </div>
+
+        <div id="records-grid" class="records-grid"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: REPORT CARD STUDIO -->
+    <main id="view-report-card" class="view-section">
+      <!-- Report Card Controls (Hidden on Print) -->
+      <section class="rc-controls-panel no-print">
+        <div class="rc-controls-header">
+          <div>
+            <h2>Report Card Studio</h2>
+            <p>Choose a student, customize style and layout, and print ready-to-read report cards.</p>
+          </div>
+          <div class="rc-primary-actions">
+            <button type="button" id="edit-current-student-btn" class="btn btn-secondary">
+              Edit Student &amp; Review
+            </button>
+            <button type="button" id="print-report-btn" class="btn btn-primary btn-lg">
+              &#128424; Print Report Card
+            </button>
+          </div>
+        </div>
+
+        <div class="rc-options-grid">
+          <div class="control-field">
+            <label for="rc-student-select">Select Student</label>
+            <select id="rc-student-select"></select>
+          </div>
+
+          <div class="control-field">
+            <label for="rc-style-select">Report Card Style</label>
+            <select id="rc-style-select">
+              <option value="classic">Classic Academic (Formal Crest)</option>
+              <option value="modern">Modern Executive (Clean Cards)</option>
+              <option value="minimal">Minimalist Transcript (Ink-Saver)</option>
+            </select>
+          </div>
+
+          <div class="control-field">
+            <label>Page Orientation</label>
+            <div class="segmented-control" role="group" aria-label="Page Orientation">
+              <button type="button" class="seg-btn active" data-orientation="portrait">
+                &#128196; Portrait
+              </button>
+              <button type="button" class="seg-btn" data-orientation="landscape">
+                &#128442; Landscape
+              </button>
+            </div>
+          </div>
+
+          <div class="control-field">
+            <label for="rc-copies-input">Copies to Print</label>
+            <div class="copies-stepper">
+              <button type="button" id="copies-minus" class="stepper-btn" aria-label="Decrease copies">−</button>
+              <input type="number" id="rc-copies-input" min="1" max="10" value="1" />
+              <button type="button" id="copies-plus" class="stepper-btn" aria-label="Increase copies">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rc-print-summary" class="rc-print-summary">
+          Ready to print: <strong>1 copy</strong> · <strong>Portrait</strong> · <strong>Classic Academic</strong>
+        </div>
+      </section>
+
+      <!-- Live Report Card Preview & Print Area -->
+      <section class="rc-stage">
+        <div id="rc-empty-notice" class="empty-state hidden no-print">
+          <div class="empty-icon">&#128196;</div>
+          <h3>No student selected</h3>
+          <p>Add a student record first to generate and print their report card.</p>
+          <button type="button" id="rc-go-add-btn" class="btn btn-primary">+ Add Student</button>
+        </div>
+
+        <div id="print-area" class="print-area"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD / EDIT STUDENT -->
+  <div id="student-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="student-modal-title">Add Student Record</h2>
+          <p id="student-modal-subtitle">Enter student profile, parent information, conduct, and subject marks.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="student-modal" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="student-form" class="modal-body" novalidate>
+        <div id="form-error-banner" class="form-error-banner hidden" role="alert"></div>
+
+        <!-- Basic Details -->
+        <fieldset class="form-section">
+          <legend>Student Identity &amp; Enrollment</legend>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="f-student-id">Student ID <span class="req">*</span></label>
+              <input type="text" id="f-student-id" placeholder="e.g. SCH-104 or COL-202" required />
+              <small class="field-hint">Must be unique (duplicate IDs are blocked).</small>
+            </div>
+            <div class="field">
+              <label for="f-student-name">Student Full Name <span class="req">*</span></label>
+              <input type="text" id="f-student-name" placeholder="e.g. Kavya Sundaram" required />
+            </div>
+            <div class="field">
+              <label for="f-institution-type">Level <span class="req">*</span></label>
+              <select id="f-institution-type">
+                <option value="School">School</option>
+                <option value="College">College</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field field-span-2">
+              <label for="f-class-course">Class, Grade, or College Course <span class="req">*</span></label>
+              <input type="text" id="f-class-course" placeholder="e.g. Grade 10 - Section A  or  B.Sc. Computer Science (Sem IV)" required />
+            </div>
+            <div class="field">
+              <label for="f-blood-group">Blood Group <span class="req">*</span></label>
+              <select id="f-blood-group" required>
+                <option value="">Select Blood Group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Parent Details -->
+        <fieldset class="form-section">
+          <legend>Family Information</legend>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="f-father-name">Father's Name <span class="req">*</span></label>
+              <input type="text" id="f-father-name" placeholder="e.g. Sundaram Murugan" required />
+            </div>
+            <div class="field">
+              <label for="f-mother-name">Mother's Name <span class="req">*</span></label>
+              <input type="text" id="f-mother-name" placeholder="e.g. Meenakshi Sundaram" required />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Subjects & Marks -->
+        <fieldset class="form-section">
+          <div class="legend-row">
+            <legend>Subjects &amp; Marks</legend>
+            <div class="quick-subjects">
+              <span class="quick-label">Quick add:</span>
+              <button type="button" class="chip-btn" data-quick-subject="Computer Science">Computer Science</button>
+              <button type="button" class="chip-btn" data-quick-subject="Social Science">Social Science</button>
+              <button type="button" class="chip-btn" data-quick-subject="Physics">Physics</button>
+              <button type="button" class="chip-btn" data-quick-subject="Chemistry">Chemistry</button>
+            </div>
+          </div>
+
+          <div id="subjects-list" class="subjects-editor"></div>
+
+          <div class="subjects-footer">
+            <button type="button" id="add-subject-row-btn" class="btn btn-secondary btn-sm">
+              + Add Another Subject
+            </button>
+            <div class="live-marks-summary" id="live-marks-summary">
+              Total: 0 / 0 · 0%
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Conduct & Teacher Review -->
+        <fieldset class="form-section">
+          <legend>Conduct &amp; Teacher Review</legend>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="f-conduct">Conduct / Behavior <span class="req">*</span></label>
+              <select id="f-conduct">
+                <option value="Exemplary">Exemplary</option>
+                <option value="Very Good">Very Good</option>
+                <option value="Good">Good</option>
+                <option value="Satisfactory">Satisfactory</option>
+                <option value="Needs Improvement">Needs Improvement</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-academic-term">Academic Term / Year</label>
+              <input type="text" id="f-academic-term" placeholder="e.g. Annual Examination 2026" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-teacher-review">Teacher / Faculty Review</label>
+            <textarea
+              id="f-teacher-review"
+              rows="3"
+              placeholder="Write constructive remarks on the student's academic progress, strengths, and areas for growth…"
+            ></textarea>
+          </div>
+        </fieldset>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="student-modal">Cancel</button>
+          <button type="submit" id="save-student-btn" class="btn btn-primary">
+            Save Student Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIEW STUDENT DETAILS -->
+  <div id="view-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="view-modal-title">Student Details</h2>
+          <p id="view-modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="view-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="view-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="view-modal">Close</button>
+        <button type="button" id="view-to-edit-btn" class="btn btn-secondary">Edit Record</button>
+        <button type="button" id="view-to-report-btn" class="btn btn-primary">Open Report Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOMIZE INSTITUTION -->
+  <div id="institution-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="inst-modal-title">
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="inst-modal-title">Institution Settings</h2>
+          <p>Customize the header printed on all report cards.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="institution-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="institution-form" class="modal-body">
+        <div class="field">
+          <label for="inst-name-input">School / College Name</label>
+          <input type="text" id="inst-name-input" required />
+        </div>
+        <div class="field">
+          <label for="inst-tagline-input">Subtitle / Affiliation / Address</label>
+          <input type="text" id="inst-tagline-input" placeholder="e.g. Affiliated to State Board &amp; University · Chennai" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="institution-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DELETE -->
+  <div id="delete-modal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="delete-modal-title">Delete Student Record?</h2>
+          <p id="delete-modal-desc">This action cannot be undone.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="delete-modal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="delete-modal">Cancel</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Delete Student</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

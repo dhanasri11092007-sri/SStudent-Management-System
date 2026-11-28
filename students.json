@@ -1,0 +1,153 @@
+[
+  {
+    "id": "SCH-101",
+    "name": "Kavya Sundaram",
+    "institutionType": "School",
+    "classOrCourse": "Grade 10 - Section A",
+    "fatherName": "Sundaram Murugan",
+    "motherName": "Meenakshi Sundaram",
+    "bloodGroup": "O+",
+    "conduct": "Exemplary",
+    "academicTerm": "Annual Examination 2026",
+    "teacherReview": "Kavya demonstrates consistent curiosity in Mathematics and Science, submits neat lab work on time, and actively supports classmates.",
+    "subjects": [
+      {
+        "name": "Tamil",
+        "mark": 92,
+        "maxMark": 100
+      },
+      {
+        "name": "English",
+        "mark": 89,
+        "maxMark": 100
+      },
+      {
+        "name": "Mathematics",
+        "mark": 96,
+        "maxMark": 100
+      },
+      {
+        "name": "Science",
+        "mark": 94,
+        "maxMark": 100
+      },
+      {
+        "name": "Social Science",
+        "mark": 90,
+        "maxMark": 100
+      }
+    ]
+  },
+  {
+    "id": "COL-204",
+    "name": "Arjun Karthikeyan",
+    "institutionType": "College",
+    "classOrCourse": "B.Sc. Computer Science (Semester IV)",
+    "fatherName": "Karthikeyan Velu",
+    "motherName": "Lakshmi Karthikeyan",
+    "bloodGroup": "B+",
+    "conduct": "Very Good",
+    "academicTerm": "Even Semester Examinations 2026",
+    "teacherReview": "Strong analytical skills in problem-solving and programming. Shows commendable leadership during technical seminars and project reviews.",
+    "subjects": [
+      {
+        "name": "Tamil",
+        "mark": 84,
+        "maxMark": 100
+      },
+      {
+        "name": "English",
+        "mark": 86,
+        "maxMark": 100
+      },
+      {
+        "name": "Mathematics",
+        "mark": 91,
+        "maxMark": 100
+      },
+      {
+        "name": "Science",
+        "mark": 87,
+        "maxMark": 100
+      },
+      {
+        "name": "Data Structures",
+        "mark": 95,
+        "maxMark": 100
+      }
+    ]
+  },
+  {
+    "id": "SCH-118",
+    "name": "Nithya Prakash",
+    "institutionType": "School",
+    "classOrCourse": "Grade 12 - Bio-Maths",
+    "fatherName": "Prakash Natarajan",
+    "motherName": "Revathi Prakash",
+    "bloodGroup": "A+",
+    "conduct": "Good",
+    "academicTerm": "Model Board Examination 2026",
+    "teacherReview": "Diligent student with steady improvement in language papers and keen interest in practical laboratory investigations.",
+    "subjects": [
+      {
+        "name": "Tamil",
+        "mark": 78,
+        "maxMark": 100
+      },
+      {
+        "name": "English",
+        "mark": 81,
+        "maxMark": 100
+      },
+      {
+        "name": "Mathematics",
+        "mark": 76,
+        "maxMark": 100
+      },
+      {
+        "name": "Science",
+        "mark": 83,
+        "maxMark": 100
+      }
+    ]
+  },
+  {
+    "id": "COL-309",
+    "name": "Harish Kumar R.",
+    "institutionType": "College",
+    "classOrCourse": "B.Com. Accounting & Finance (Year II)",
+    "fatherName": "Rajendran Pillai",
+    "motherName": "Saraswathi Rajendran",
+    "bloodGroup": "AB+",
+    "conduct": "Very Good",
+    "academicTerm": "Semester IV Assessment 2026",
+    "teacherReview": "Maintains punctuality and strong quantitative accuracy. Encouraged to participate even more in inter-collegiate case competitions.",
+    "subjects": [
+      {
+        "name": "Tamil",
+        "mark": 80,
+        "maxMark": 100
+      },
+      {
+        "name": "English",
+        "mark": 85,
+        "maxMark": 100
+      },
+      {
+        "name": "Mathematics",
+        "mark": 88,
+        "maxMark": 100
+      },
+      {
+        "name": "Science",
+        "mark": 79,
+        "maxMark": 100
+      },
+      {
+        "name": "Corporate Accounting",
+        "mark": 91,
+        "maxMark": 100
+      }
+    ]
+  }
+]
